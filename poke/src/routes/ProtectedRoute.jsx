@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import Navbar from '../components/Navbar';
 
 const ProtectedRoute = () => {
   const token = localStorage.getItem('token'); // O tu lógica de JWT
@@ -9,7 +10,14 @@ const ProtectedRoute = () => {
   }
 
   // Si hay token, renderizamos los componentes hijos (Outlet)
-  return <Outlet />;
+  return (
+    <>
+      <Navbar />
+      <main>
+        <Outlet />
+      </main>
+    </>
+  );
 };
 
 export default ProtectedRoute;
