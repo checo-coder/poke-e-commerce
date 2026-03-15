@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate,Link } from 'react-router-dom';
 
 
 const Login = () => {
@@ -8,14 +8,19 @@ const Login = () => {
   const navigate = useNavigate();
 
   const handleLogin = (e) => {
-    e.preventDefault();
-    // Simulación de validación
-    if (email && password) {
-      localStorage.setItem('token', 'fake-jwt-token');
-      navigate('/'); // Redirección instantánea sin recargar
-    } else {
-      alert("¡Necesitas completar los datos, Entrenador!");
-    }
+  e.preventDefault();
+  if (email && password) {
+    localStorage.setItem('token', 'fake-jwt-token');
+    navigate('/home'); // Cambia '/' por '/home'
+  } else {
+    alert("¡Necesitas completar los datos, Entrenador!");
+  }
+};
+
+  function abrirventana() {
+    // Ahora que tenemos rutas, usamos la URL del proyecto
+    const url = `${window.location.origin}/Registro`;
+    window.open(url, "_blank");
   };
 
   return (
@@ -71,8 +76,9 @@ const Login = () => {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-gray-500 text-xs uppercase font-bold">
-            ¿Eres nuevo? <span className="text-red-600 cursor-pointer hover:underline">Regístrate aquí</span>
+          <p className="mt-6 text-center text-gray-500 text-xs uppercase font-bold" >
+            ¿Eres nuevo?
+            <Link to="/registro" className="text-red-600 hover:underline"> Regístrate aquí</Link>
           </p>
         </div>
 
