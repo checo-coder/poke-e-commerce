@@ -1,29 +1,34 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
 import './App.css'
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/login';
+import Registro from './pages/Registro';
+import Home from './pages/Home'; 
+import ProtectedRoute from './routes/ProtectedRoute';
+import Navbar from './components/Navbar';
+import { AuthProvider } from './context/AuthContext';
+import Carrito from './pages/Carrito';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-<BrowserRouter>
-      <Routes>
-        {/* Rutas Públicas */}
-        <Route path="/" element={<Login />} />
-        {/* <Route path="/registro" element={<Registro />} /> */}
+ 
+    <BrowserRouter>
+      
+      <AuthProvider> 
+        
+        <Routes>
+          {/* Rutas Públicas */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/Registro" element={<Registro />} />
 
-        {/* Rutas Protegidas */}
-        {/* <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/perfil" element={<Perfil />} />
-        </Route> */}
+          {/* Rutas Protegidas */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/Carrito" element={<Carrito />} />
+          </Route> 
 
-        {/* 404 */}
-        <Route path="*" element={<h1>Página no encontrada</h1>} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

@@ -43,6 +43,26 @@ app.post("/carrito", async (req, res) => {
   }
 });
 
+//api para consulat el catologo del carrito (Sergio)
+app.get("/carrito/:id_cliente", async (req, res) => {
+  const { id_cliente } = req.params;
+  try{
+    const respuestaBD = await pool.query(
+      "SELECT items FROM carrito WHERE id_usuario = $1",
+      [id_cliente]
+    );
+
+    return res.status(200).json({
+      mensaje: "Consulta exitosa",
+      productos: respuestaBD.rows
+    });
+  } catch (error) {
+    console.error("Error al consultar el carrito:", error);
+    return res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+
 //pago (Sergio) skibidi bop, skibidibop, yes papa!
 app.delete("/pago", async (req, res) => {
   const { id_cliente } = req.body;
@@ -123,56 +143,14 @@ app.get("/pokemon/catalogo", async (req, res) => {
   }
 });
 
-// app.get("/pokemon/catalogo", async (req, res,) => {
-// try {
-//     // 1. Subimos el límite para encontrar legendarios de verdad (ej. Mewtwo es el 150)
-//     const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=300');
-//     const data = await response.json();
-
-//     const resultados = await Promise.all(data.results.map(async (pokemon) => {
-//         // Consultamos la especie
-//         const speciesRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${pokemon.name}`);
-//         const speciesData = await speciesRes.json();
-//         const response = await axios.get(`https://pokeapi.co/api/v2/pokemon/${pokemon.name}`);
-//         const rawData = response.data;
-
-//         // Filtramos: Solo si es legendario devolvemos sus datos
-//         if (speciesData.is_legendary) {
-//           return {
-//             nombre: pokemon.name,
-//             es_legendario: true,
-//             height: rawData.height,
-//             weight: rawData.weight,
-//             image: rawData.sprites.front_default,
-//              types: rawData.types.map(typeInfo => typeInfo.type.name),
-//           };
-//         }
-        
-//         return null;
-//     }));
-
-//     // 2. Limpiamos los nulos
-//     const listaFiltrada = resultados.filter(p => p !== null);
-
-//     // 3. ¡ESTA ES LA LÍNEA QUE TE FALTA! Enviar la respuesta al cliente
-//     return res.status(200).json({
-//       cantidad: listaFiltrada.length,
-//       pokemones: listaFiltrada
-//     });
-
-//   } catch (error) {
-//     console.error("Error en el catálogo:", error);
-//     return res.status(500).json({ mensaje: "Error al consultar la PokeAPI" });
-//   }
-// });
-
 //api de inicio de sesión(Asael)
+const SECRET_KEY = "mi_clave_secreta_para_jwt"; // En producción, usa una variable de entorno para esto
 app.post("/login", async (req, res) => {
   const { correo, contrasena } = req.body;
 
   try {
     const respuestaBD = await pool.query(
-      "SELECT * FROM clientes WHERE correo = $1",
+      "SELECT * FROM usuarios WHERE correo = $1",
       [correo],
     );
 
@@ -183,13 +161,13 @@ app.post("/login", async (req, res) => {
     const usuarioBD = respuestaBD.rows[0];
 
     // Verificación de contraseña (recuerda usar bcrypt en el futuro)
-    if (contrasena !== usuarioBD.contrasena) {
+    if (contrasena !== usuarioBD.password) {
       return res.status(401).json({ mensaje: "Contraseña incorrecta" });
     }
 
     // GENERACIÓN DEL TOKEN
     const payload = {
-      idUsuario: usuarioBD.id_cliente,
+      idUsuario: usuarioBD.id_usuario,
       rol: usuarioBD.rol,
       nombre: usuarioBD.nombre,
     };
@@ -212,7 +190,7 @@ app.post("/register", async (req, res) => {
   try {
     // Verificar si el usuario ya existe
     const existeUsuario = await pool.query(
-      "SELECT * FROM clientes WHERE correo = $1",
+      "SELECT * FROM usuarios WHERE correo = $1",
       [correo]
     );
 
@@ -222,7 +200,7 @@ app.post("/register", async (req, res) => {
 
     // Crear el nuevo usuario
     const nuevoUsuario = await pool.query(
-      "INSERT INTO clientes (nombre, correo, contrasena) VALUES ($1, $2, $3) RETURNING *",
+      "INSERT INTO usuarios (nombre, correo, password) VALUES ($1, $2, $3) RETURNING *",
       [nombre, correo, contrasena]
     );
 
