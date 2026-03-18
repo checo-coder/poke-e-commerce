@@ -15,6 +15,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem('token'); // Limpiar token
+    localStorage.removeItem('userId'); // Limpiar userId
     setUser(null);                    // Limpiar estado
     navigate('/login');               // Redirigir al login
   };
