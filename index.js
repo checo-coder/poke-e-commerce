@@ -13,7 +13,7 @@ const pool = new Pool({
   user: "postgres",
   host: "localhost",
   database: "pokemon",
-  password: "sergio",
+  password: "postgres",
   port: 5432,
 });
 
