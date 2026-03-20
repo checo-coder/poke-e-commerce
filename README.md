@@ -59,3 +59,4 @@
 
 # Evidencias
 https://github.com/checo-coder/poke-e-commerce/blob/a8b4df1f7664e3dce0d1f5b4eb87914782471de6/Screenshot_357.png
+https://github.com/checo-coder/poke-e-commerce/blob/d37fff3087b44f47eb939bc92009ea5f9e507637/Screenshot_358.png
