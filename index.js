@@ -13,7 +13,7 @@ const pool = new Pool({
   user: "postgres",
   host: "localhost",
   database: "pokemon",
-  password: "sergio",
+  password: "1234",
   port: 5432,
 });
 
@@ -86,60 +86,40 @@ const cache = new Map(); // Cache simple en memoria
 
 app.get("/pokemon/catalogo", async (req, res) => {
   try {
-    // 1. Verificar si ya tenemos los datos en cache
-    if (cache.has('legendarios')) {
-      return res.status(200).json(cache.get('legendarios'));
-    }
-
-    const limit = 900;
+    const limit = 700; // Traemos 50 para tener variedad de calidades
     const response = await axios.get(`https://pokeapi.co/api/v2/pokemon?limit=${limit}`);
-    const listaPokemon = response.data.results;
-
-    // 2. Procesamos en paralelo
-    const resultados = await Promise.all(listaPokemon.map(async (pokemon) => {
+    
+    const resultados = await Promise.all(response.data.results.map(async (pokemon) => {
       try {
-        // Disparamos ambas peticiones simultáneamente para CADA pokemon
         const [speciesRes, detailRes] = await Promise.all([
           axios.get(`https://pokeapi.co/api/v2/pokemon-species/${pokemon.name}`),
           axios.get(`https://pokeapi.co/api/v2/pokemon/${pokemon.name}`)
         ]);
 
-        if (speciesRes.data.is_legendary) {
-          return {
-            nombre: pokemon.name,
-            es_legendario: true,
-            height: detailRes.data.height,
-            weight: detailRes.data.weight,
-            image: detailRes.data.sprites.front_default,
-            types: detailRes.data.types.map(t => t.type.name),
-            stats: detailRes.data.stats.map((stat)=> ({
-                name: stat.stat.name,
-                value: stat.base_stat
-            })),
-            abilities: detailRes.data.abilities.map(abilityInfo => abilityInfo.ability.name),
-            evoluciones: speciesRes.data.evolution_chain ? speciesRes.data.evolution_chain.url : null
-          };
+        // Lógica de Calidad
+        let calidad = "comun";
+        if (speciesRes.data.is_legendary || speciesRes.data.is_mythical) {
+          calidad = "legendaria";
+        } else if (detailRes.data.base_experience > 150) {
+          calidad = "rara";
         }
-      } catch (err) {
-        console.error(`Error con ${pokemon.name}:`, err.message);
-      }
-      return null;
+
+        return {
+          nombre: pokemon.name,
+          calidad: calidad, // Nueva propiedad
+          image: detailRes.data.sprites.front_default,
+          types: detailRes.data.types.map(t => t.type.name),
+          stats: detailRes.data.stats.map(s => ({ name: s.stat.name, value: s.base_stat })),
+          height: detailRes.data.height,
+          weight: detailRes.data.weight
+        };
+      } catch (err) { return null; }
     }));
 
     const listaFiltrada = resultados.filter(p => p !== null);
-    
-    const respuestaFinal = {
-      cantidad: listaFiltrada.length,
-      pokemones: listaFiltrada
-    };
-
-    // 3. Guardar en cache para la próxima vez
-    cache.set('legendarios', respuestaFinal);
-
-    return res.status(200).json(respuestaFinal);
-
+    res.status(200).json({ pokemones: listaFiltrada });
   } catch (error) {
-    return res.status(500).json({ mensaje: "Error al consultar la PokeAPI" });
+    res.status(500).json({ mensaje: "Error" });
   }
 });
 
