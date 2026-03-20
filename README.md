@@ -35,8 +35,8 @@
     "nombre":"Alexis Sergio Asael",
     "correo":"alseas@gmail.com",
     "contrasena":"123456789"
-}
-{
+    }
+    {
     "mensaje": "Usuario registrado exitosamente",
     "usuario": {
         "id_usuario": 6,
@@ -45,16 +45,17 @@
         "password": "123456789",
         "fecha_registro": "2026-03-20T04:57:47.757Z"
     }
-}
+    }
 
     POST http://localhost:4000/login
     {
     "correo":"alseas@gmail.com",
     "contrasena":"123456789"
-}   
-{
+    }   
+    {
     "mensaje": "Login exitoso",
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZFVzdWFyaW8iOjYsIm5vbWJyZSI6IkFsZXhpcyBTZXJnaW8gQXNhZWwiLCJpYXQiOjE3NzM5ODI3MzUsImV4cCI6MTc3Mzk4OTkzNX0.8w9YPoFY2ul-yTkA8LwjOaIqaEy6j9j8DRXf0QgVswY"
-}
+    }
 
 # Evidencias
+https://github.com/checo-coder/poke-e-commerce/blob/a8b4df1f7664e3dce0d1f5b4eb87914782471de6/Screenshot_357.png
