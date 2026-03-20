@@ -35,8 +35,8 @@
     "nombre":"Alexis Sergio Asael",
     "correo":"alseas@gmail.com",
     "contrasena":"123456789"
-}
-{
+    }
+    {
     "mensaje": "Usuario registrado exitosamente",
     "usuario": {
         "id_usuario": 6,
@@ -45,16 +45,16 @@
         "password": "123456789",
         "fecha_registro": "2026-03-20T04:57:47.757Z"
     }
-}
+    }
 
     POST http://localhost:4000/login
     {
     "correo":"alseas@gmail.com",
     "contrasena":"123456789"
-}   
-{
+    }   
+    {
     "mensaje": "Login exitoso",
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZFVzdWFyaW8iOjYsIm5vbWJyZSI6IkFsZXhpcyBTZXJnaW8gQXNhZWwiLCJpYXQiOjE3NzM5ODI3MzUsImV4cCI6MTc3Mzk4OTkzNX0.8w9YPoFY2ul-yTkA8LwjOaIqaEy6j9j8DRXf0QgVswY"
-}
+    }
 
 # Evidencias
